@@ -45,4 +45,4 @@ export interface IHerdrSocketConnector {
 export class HerdrSocketConnector extends Context.Service<
   HerdrSocketConnector,
   IHerdrSocketConnector
->()("@herdr/sdk/HerdrSocketConnector") {}
+>()("herdr-sdk/HerdrSocketConnector") {}

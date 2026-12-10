@@ -49,8 +49,8 @@ const bundleForBrowser = Effect.fn("bundleForBrowser")(function* (entry: string,
       logLevel: "silent",
       resolve: {
         alias: [
-          { find: /^@herdr\/sdk\/core$/, replacement: join(root, "src", "core.ts") },
-          { find: /^@herdr\/sdk$/, replacement: join(root, "src", "index.ts") },
+          { find: /^herdr-sdk\/core$/, replacement: join(root, "src", "core.ts") },
+          { find: /^herdr-sdk$/, replacement: join(root, "src", "index.ts") },
         ],
       },
       plugins: [
@@ -65,7 +65,7 @@ const bundleForBrowser = Effect.fn("bundleForBrowser")(function* (entry: string,
             return { id: source, external: true };
           },
           load(id) {
-            return id === rootEntry ? 'export * from "@herdr/sdk";' : null;
+            return id === rootEntry ? 'export * from "herdr-sdk";' : null;
           },
           buildEnd() {
             modules = [...this.getModuleIds()].length;
@@ -174,7 +174,7 @@ const verify = Effect.gen(function* () {
 
   const rootOffenders = yield* bundleForBrowser(rootEntry, join(outDir, "root"));
   if (rootOffenders.length === 0)
-    return yield* Effect.fail(new Error("expected the @herdr/sdk root entry to reach node:net"));
+    return yield* Effect.fail(new Error("expected the herdr-sdk root entry to reach node:net"));
   const browserBundle = join(outDir, "browser");
   const offenders = yield* bundleForBrowser(browserEntry, browserBundle);
   if (offenders.length > 0) return yield* Effect.fail(new Error(offenders.join("\n")));
