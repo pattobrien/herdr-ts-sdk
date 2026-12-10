@@ -8,23 +8,10 @@ import type { SuccessResponse } from "./generated/wire-success-response.ts";
 import { resolveHerdrSocketEndpoint } from "./herdr-node.ts";
 import { importHerdrWireSchema } from "./herdr-wire-parser.ts";
 
-const HerdrGraphicsStreamRequest = Schema.Struct({
-  id: Schema.String,
-  method: Schema.Literal("pane.graphics.stream"),
-  params: Schema.Struct({
-    pane_id: Schema.String,
-    layer_id: Schema.optionalKey(Schema.NullOr(Schema.String)),
-    z_index: Schema.optionalKey(Schema.Int),
-  }),
-});
-type HerdrGraphicsStreamRequest = typeof HerdrGraphicsStreamRequest.Type;
+const isHerdrTestRequest = Schema.is(importHerdrWireSchema<Request>("request"));
 
-const isHerdrTestRequest = Schema.is(
-  Schema.Union([importHerdrWireSchema<Request>("request"), HerdrGraphicsStreamRequest]),
-);
-
-/** Every request accepted by the test server, including the schema-skipped graphics stream. */
-export type HerdrTestRequest = Request | HerdrGraphicsStreamRequest;
+/** Every request accepted by the test server: exactly the schema-declared request union. */
+export type HerdrTestRequest = Request;
 
 /** Typed response emitted by the local socket test server. */
 export type HerdrTestResponse = SuccessResponse | ErrorResponse;
@@ -38,7 +25,7 @@ export class HerdrRawTestResponse {
   }
 }
 
-/** Data observes post-request socket chunks, not graphics frames; boundaries are nondeterministic. */
+/** Data observes post-request socket chunks; chunk boundaries are nondeterministic. */
 export type HerdrTestEventKind = "accept" | "request" | "data" | "close";
 
 /** Metadata deliberately excludes request IDs, methods, payloads, paths, and error text. */

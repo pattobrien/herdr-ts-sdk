@@ -8,7 +8,7 @@ import {
   herdrConfigLayerFromValue,
   herdrSdkLayerWithoutPlatform,
   herdrWebSocketConnectorLayer,
-} from "@herdr/sdk/core";
+} from "herdr-sdk/core";
 
 const search = new URLSearchParams(location.search);
 const url = search.get("ws");

@@ -116,7 +116,7 @@ export interface IHerdrSdk {
   readonly config: IHerdrConfig;
   /** Pure schema-owned identifier constructors. */
   readonly ids: IHerdrIds;
-  /** Server lifecycle and compatibility operations. */
+  /** Server lifecycle, compatibility, and SSH agent registration operations. */
   readonly server: IServerService;
   /** Session snapshot operations. */
   readonly session: ISessionService;
@@ -130,7 +130,7 @@ export interface IHerdrSdk {
   readonly worktrees: IWorktreeService;
   /** Tab operations. */
   readonly tabs: ITabService;
-  /** Pane and graphics operations. */
+  /** Pane lifecycle, terminal I/O, and interaction operations. */
   readonly panes: IPaneService;
   /** Declarative layout operations. */
   readonly layouts: ILayoutService;
@@ -152,7 +152,7 @@ export interface IHerdrSdk {
  * @category services
  * @since 0.8.2
  */
-export class HerdrSdk extends Context.Service<HerdrSdk, IHerdrSdk>()("@herdr/sdk/HerdrSdk") {}
+export class HerdrSdk extends Context.Service<HerdrSdk, IHerdrSdk>()("herdr-sdk/HerdrSdk") {}
 
 /**
  * Aggregates exact contextual service values without constructing or proxying them.
