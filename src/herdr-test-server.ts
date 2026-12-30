@@ -176,9 +176,11 @@ export const startHerdrTestServer = Effect.fn("startHerdrTestServer")(function* 
       if (!sockets.has(socket))
         return yield* Effect.fail(diagnostic("write requires an owned socket"));
       for (const chunk of chunks) {
+        if (socket.destroyed) return;
         yield* Effect.callback<void, HerdrTestFixtureError>((resume) => {
           socket.write(chunk, (error) => {
-            if (error) resume(Effect.fail(diagnostic("write callback")));
+            if (error && !isClientDisconnect(error))
+              resume(Effect.fail(diagnostic("write callback")));
             else resume(Effect.void);
           });
           record("write", connectionIds.get(socket), chunk.byteLength);
@@ -206,9 +208,8 @@ export const startHerdrTestServer = Effect.fn("startHerdrTestServer")(function* 
       const connection = ++nextConnection;
       sockets.add(socket);
       connectionIds.set(socket, connection);
-      socket.on("error", (error: NodeJS.ErrnoException) => {
-        // Client cancellation/reset is an intended transport fault, not a fixture defect.
-        if (error.code !== "ECONNRESET" && error.code !== "EPIPE") fail();
+      socket.on("error", (error) => {
+        if (!isClientDisconnect(error)) fail();
       });
       socket.once("close", () => {
         sockets.delete(socket);
@@ -388,6 +389,11 @@ export const startHerdrTestServer = Effect.fn("startHerdrTestServer")(function* 
     ),
   );
 });
+
+/** Client cancellation/reset is an intended transport fault, not a fixture defect. */
+function isClientDisconnect(error: NodeJS.ErrnoException): boolean {
+  return error.code === "ECONNRESET" || error.code === "EPIPE";
+}
 
 function parseTestDelay(value: number): Effect.Effect<number, HerdrTestFixtureError> {
   return Number.isSafeInteger(value) && value >= 0 && value <= 2_147_483_647

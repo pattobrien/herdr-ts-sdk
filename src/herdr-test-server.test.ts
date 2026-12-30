@@ -96,6 +96,36 @@ test("fixture gates response stages and preserves split UTF-8/coalesced raw byte
     }),
   ));
 
+test("fixture treats a client that closes before its response as an intended transport fault", (context) =>
+  runTest(
+    context,
+    Effect.gen(function* () {
+      const clientClosed = yield* Deferred.make<void>();
+      const server = yield* startHerdrTestServer((_request, socket) =>
+        Effect.gen(function* () {
+          socket.pause();
+          yield* Deferred.await(clientClosed);
+          return new HerdrRawTestResponse(Buffer.from("{}\n"));
+        }),
+      );
+      const client = yield* connectFixture(server.socketPath);
+      client.write(requestBytes);
+      yield* server.waitFor("request");
+      client.once("close", () => {
+        Deferred.doneUnsafe(clientClosed, Effect.void);
+      });
+      client.destroy();
+      yield* server.waitFor("close");
+      expect(server.timeline().map((entry) => entry.kind)).toEqual([
+        "accept",
+        "request",
+        "write",
+        "close",
+      ]);
+      yield* server.close;
+    }),
+  ));
+
 test.for(["accept", "request", "data", "close"] as const)(
   "fixture %s waits time out with bounded safe diagnostics",
   (kind, context) =>
